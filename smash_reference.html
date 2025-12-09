@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Super Smash Bros. Character Ability Reference</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+      color: #222;
+    }
+    header {
+      padding: 16px 24px;
+      background: #222;
+      color: #f5f5f5;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+    main {
+      padding: 16px;
+    }
+    .panels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .panel {
+      flex: 1 1 320px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      min-width: 0;
+    }
+    .panel h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .panel label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .panel select {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      background: #fafafa;
+    }
+    .abilities {
+      border-top: 1px solid #e0e0e0;
+      padding-top: 10px;
+    }
+    .abilities .character-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .ability-row {
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .ability-label {
+      font-weight: 600;
+      min-width: 80px;
+    }
+    .ability-value {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Super Smash Bros. Character Ability Reference</h1>
+    <p>Select a character on each side to view their special moves.</p>
+  </header>
+
+  <main>
+    <div class="panels">
+      <section class="panel" id="panel-left">
+        <h2>Opponent 1</h2>
+        <label for="select-left">Character</label>
+        <select id="select-left"></select>
+        <div class="abilities" id="abilities-left"></div>
+      </section>
+
+      <section class="panel" id="panel-right">
+        <h2>Opponent 2</h2>
+        <label for="select-right">Character</label>
+        <select id="select-right"></select>
+        <div class="abilities" id="abilities-right"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Full roster: each entry must have name, neutral, side, up, down
+    const characters = [
+      { name: "Mario", neutral: "Fireball", side: "Cape", up: "Super Jump Punch", down: "F.L.U.D.D." },
+      { name: "Donkey Kong", neutral: "Giant Punch", side: "Headbutt", up: "Spinning Kong", down: "Hand Slap" },
+      { name: "Link", neutral: "Bow", side: "Boomerang", up: "Spin Attack", down: "Remote Bomb" },
+      { name: "Samus", neutral: "Charge Shot", side: "Missile", up: "Screw Attack", down: "Bomb" },
+      { name: "Dark Samus", neutral: "Charge Shot", side: "Missile", up: "Screw Attack", down: "Bomb" },
+      { name: "Yoshi", neutral: "Egg Lay", side: "Egg Roll", up: "Egg Throw", down: "Yoshi Bomb" },
+      { name: "Kirby", neutral: "Inhale", side: "Hammer Flip", up: "Final Cutter", down: "Stone" },
+      { name: "Fox", neutral: "Blaster", side: "Fox Illusion", up: "Fire Fox", down: "Reflector" },
+      { name: "Pikachu", neutral: "Thunder Jolt", side: "Skull Bash", up: "Quick Attack", down: "Thunder" },
+      { name: "Luigi", neutral: "Fireball", side: "Green Missile", up: "Super Jump Punch", down: "Luigi Cyclone" },
+      { name: "Ness", neutral: "PK Flash", side: "PK Fire", up: "PK Thunder", down: "PSI Magnet" },
+      { name: "Captain Falcon", neutral: "Falcon Punch", side: "Raptor Boost", up: "Falcon Dive", down: "Falcon Kick" },
+      { name: "Jigglypuff", neutral: "Rollout", side: "Pound", up: "Sing", down: "Rest" },
+      { name: "Peach", neutral: "Toad", side: "Peach Bomber", up: "Peach Parasol", down: "Vegetable" },
+      { name: "Daisy", neutral: "Toad", side: "Daisy Bomber", up: "Daisy Parasol", down: "Vegetable" },
+      { name: "Bowser", neutral: "Fire Breath", side: "Flying Slam", up: "Whirling Fortress", down: "Bowser Bomb" },
+      { name: "Ice Climbers", neutral: "Ice Shot", side: "Squall Hammer", up: "Belay", down: "Blizzard" },
+      { name: "Sheik", neutral: "Needle Storm", side: "Burst Grenade", up: "Vanish", down: "Bouncing Fish" },
+      { name: "Zelda", neutral: "Nayru’s Love", side: "Din’s Fire", up: "Farore’s Wind", down: "Phantom Slash" },
+      { name: "Dr. Mario", neutral: "Megavitamins", side: "Super Sheet", up: "Super Jump Punch", down: "Doctor Tornado" },
+      { name: "Pichu", neutral: "Thunder Jolt", side: "Skull Bash", up: "Agility", down: "Thunder" },
+      { name: "Falco", neutral: "Blaster", side: "Falco Phantasm", up: "Fire Bird", down: "Reflector" },
+      { name: "Marth", neutral: "Shield Breaker", side: "Dancing Blade", up: "Dolphin Slash", down: "Counter" },
+      { name: "Lucina", neutral: "Shield Breaker", side: "Dancing Blade", up: "Dolphin Slash", down: "Counter" },
+      { name: "Young Link", neutral: "Fire Bow", side: "Boomerang", up: "Spin Attack", down: "Bomb" },
+      { name: "Ganondorf", neutral: "Warlock Punch", side: "Flame Choke", up: "Dark Dive", down: "Wizard’s Foot" },
+      { name: "Mewtwo", neutral: "Shadow Ball", side: "Confusion", up: "Teleport", down: "Disable" },
+      { name: "Roy", neutral: "Flare Blade", side: "Double-Edge Dance", up: "Blazer", down: "Counter" },
+      { name: "Chrom", neutral: "Flare Blade", side: "Double-Edge Dance", up: "Soaring Slash", down: "Counter" },
+      { name: "Mr. Game & Watch", neutral: "Chef", side: "Judge", up: "Fire", down: "Oil Panic" },
+      { name: "Meta Knight", neutral: "Mach Tornado", side: "Drill Rush", up: "Shuttle Loop", down: "Dimensional Cape" },
+      { name: "Pit", neutral: "Palutena Bow", side: "Upperdash Arm", up: "Power of Flight", down: "Guardian Orbitars" },
+      { name: "Dark Pit", neutral: "Silver Bow", side: "Electroshock Arm", up: "Power of Flight", down: "Guardian Orbitars" },
+      { name: "Zero Suit Samus", neutral: "Paralyzer", side: "Plasma Whip", up: "Boost Kick", down: "Flip Jump" },
+      { name: "Wario", neutral: "Chomp", side: "Wario Bike", up: "Corkscrew", down: "Wario Waft" },
+      { name: "Snake", neutral: "Hand Grenade", side: "Remote Missile (Nikita)", up: "Cypher", down: "C4" },
+      { name: "Ike", neutral: "Eruption", side: "Quick Draw", up: "Aether", down: "Counter" },
+
+      { name: "Squirtle", neutral: "Water Gun", side: "Withdraw", up: "Waterfall", down: "Pokémon Change" },
+      { name: "Ivysaur", neutral: "Vine Whip", side: "Razor Leaf", up: "Vine Whip", down: "Pokémon Change" },
+      { name: "Charizard", neutral: "Flamethrower", side: "Flare Blitz", up: "Fly", down: "Pokémon Change" },
+
+      { name: "Diddy Kong", neutral: "Peanut Popgun", side: "Monkey Flip", up: "Rocketbarrel Boost", down: "Banana Peel" },
+      { name: "Lucas", neutral: "PK Freeze", side: "PK Fire", up: "PK Thunder", down: "PSI Magnet" },
+      { name: "Sonic", neutral: "Homing Attack", side: "Spin Dash", up: "Spring Jump", down: "Spin Charge" },
+      { name: "King Dedede", neutral: "Inhale", side: "Gordo Throw", up: "Super Dedede Jump", down: "Jet Hammer" },
+      { name: "Olimar", neutral: "Pikmin Pluck", side: "Pikmin Throw", up: "Winged Pikmin", down: "Pikmin Order" },
+      { name: "Lucario", neutral: "Aura Sphere", side: "Force Palm", up: "Extreme Speed", down: "Double Team" },
+      { name: "R.O.B.", neutral: "Robo Beam", side: "Arm Rotor", up: "Robo Burner", down: "Gyro" },
+      { name: "Toon Link", neutral: "Hero’s Bow", side: "Boomerang", up: "Spin Attack", down: "Bomb" },
+      { name: "Wolf", neutral: "Blaster", side: "Wolf Flash", up: "Fire Wolf", down: "Reflector" },
+      { name: "Villager", neutral: "Pocket", side: "Lloid Rocket", up: "Balloon Trip", down: "Timber" },
+      { name: "Mega Man", neutral: "Metal Blade", side: "Crash Bomber", up: "Rush Coil", down: "Leaf Shield" },
+      { name: "Wii Fit Trainer", neutral: "Sun Salutation", side: "Header", up: "Super Hoop", down: "Deep Breathing" },
+      { name: "Rosalina & Luma", neutral: "Luma Shot", side: "Star Bits", up: "Launch Star", down: "Gravitational Pull" },
+      { name: "Little Mac", neutral: "Straight Lunge", side: "Jolt Haymaker", up: "Rising Uppercut", down: "Slip Counter" },
+      { name: "Greninja", neutral: "Water Shuriken", side: "Shadow Sneak", up: "Hydro Pump", down: "Substitute" },
+
+      { name: "Mii Brawler", neutral: "Selectable specials", side: "Selectable specials", up: "Selectable specials", down: "Selectable specials" },
+      { name: "Mii Swordfighter", neutral: "Selectable specials", side: "Selectable specials", up: "Selectable specials", down: "Selectable specials" },
+      { name: "Mii Gunner", neutral: "Selectable specials", side: "Selectable specials", up: "Selectable specials", down: "Selectable specials" },
+
+      { name: "Palutena", neutral: "Autoreticle", side: "Explosive Flame", up: "Warp", down: "Counter / Reflect Barrier" },
+      { name: "Pac-Man", neutral: "Bonus Fruit", side: "Power Pellet", up: "Pac-Jump", down: "Fire Hydrant" },
+      { name: "Robin", neutral: "Thunder", side: "Arcfire", up: "Elwind", down: "Nosferatu" },
+      { name: "Shulk", neutral: "Monado Arts", side: "Back Slash", up: "Air Slash", down: "Vision" },
+      { name: "Bowser Jr.", neutral: "Clown Cannon", side: "Clown Kart Dash", up: "Abandon Ship!", down: "Mechakoopa" },
+      { name: "Duck Hunt", neutral: "Trick Shot", side: "Clay Shooting", up: "Duck Jump", down: "Wild Gunman" },
+      { name: "Ryu", neutral: "Hadoken", side: "Tatsumaki Senpukyaku", up: "Shoryuken", down: "Focus Attack" },
+      { name: "Ken", neutral: "Hadoken", side: "Tatsumaki Senpukyaku", up: "Shoryuken (Flaming)", down: "Focus Attack" },
+      { name: "Cloud", neutral: "Blade Beam", side: "Cross Slash", up: "Climhazzard", down: "Limit Charge / Finishing Touch" },
+      { name: "Corrin", neutral: "Dragon Fang Shot", side: "Dragon Lunge", up: "Dragon Ascent", down: "Counter Surge" },
+      { name: "Bayonetta", neutral: "Bullet Climax", side: "Heel Slide", up: "After Burner Kick", down: "Witch Time" },
+      { name: "Inkling", neutral: "Splattershot", side: "Splat Roller", up: "Super Jump", down: "Splat Bomb" },
+      { name: "Ridley", neutral: "Plasma Breath", side: "Space Pirate Rush", up: "Wing Blitz", down: "Skewer" },
+      { name: "Simon", neutral: "Axe", side: "Cross", up: "Uppercut", down: "Holy Water" },
+      { name: "Richter", neutral: "Axe", side: "Cross", up: "Uppercut", down: "Holy Water" },
+      { name: "King K. Rool", neutral: "Blunderbuss", side: "Crownerang", up: "Propellerpack", down: "Gut Check" },
+      { name: "Isabelle", neutral: "Pocket", side: "Fishing Rod", up: "Balloon Trip", down: "Lloid Trap" },
+      { name: "Incineroar", neutral: "Darkest Lariat", side: "Alolan Whip", up: "Cross Chop", down: "Revenge" },
+      { name: "Piranha Plant", neutral: "Ptooie", side: "Poison Breath", up: "Piranhacopter", down: "Long-Stem Strike" },
+      { name: "Joker", neutral: "Gun / Gun Special", side: "Eiha / Eigaon", up: "Grappling Hook / Wings of Rebellion", down: "Rebel’s Guard / Tetrakarn / Makarakarn" },
+      { name: "Hero", neutral: "Frizz", side: "Zap", up: "Woosh", down: "Command Selection" },
+      { name: "Banjo & Kazooie", neutral: "Egg Firing / Breegull Blaster", side: "Wonderwing", up: "Shock Spring Jump", down: "Rear Egg" },
+      { name: "Terry", neutral: "Power Wave", side: "Burning Knuckle / Crack Shoot", up: "Rising Tackle", down: "Power Dunk" },
+      { name: "Byleth", neutral: "Failnaught", side: "Areadbhar", up: "Aymr", down: "Sword of the Creator" },
+      { name: "Min Min", neutral: "ARM Punch", side: "Ramram / Megawatt / Dragon", up: "ARMS Jump", down: "ARMS Switch" },
+      { name: "Steve", neutral: "Mine / Craft / Create Block", side: "Minecart", up: "Elytra", down: "Anvil" },
+      { name: "Sephiroth", neutral: "Flare / Megaflare / Gigaflare", side: "Shadow Flare", up: "Blade Dash / Octaslash", down: "Scintilla" },
+      { name: "Pyra", neutral: "Flame Nova", side: "Blazing End", up: "Prominence Revolt", down: "Swap" },
+      { name: "Mythra", neutral: "Lightning Buster", side: "Photon Edge", up: "Ray of Punishment / Chroma Dust", down: "Swap" },
+      { name: "Kazuya", neutral: "Devil Blaster", side: "Devil Fist", up: "Devil Wings", down: "Heaven’s Door" },
+      { name: "Sora", neutral: "Magic (Firaga / Thundaga / Blizzaga)", side: "Sonic Blade", up: "Aerial Sweep", down: "Counterattack" }
+    ];
+
+    // Franchise icons/labels and simple role tags
+    const franchiseMap = {
+      "Mario": "Mario",
+      "Donkey Kong": "Donkey Kong",
+      "Link": "The Legend of Zelda",
+      "Samus": "Metroid",
+      "Dark Samus": "Metroid",
+      "Yoshi": "Yoshi",
+      "Kirby": "Kirby",
+      "Fox": "Star Fox",
+      "Pikachu": "Pokémon",
+      "Luigi": "Mario",
+      "Ness": "EarthBound",
+      "Captain Falcon": "F-Zero",
+      "Jigglypuff": "Pokémon",
+      "Peach": "Mario",
+      "Daisy": "Mario",
+      "Bowser": "Mario",
+      "Ice Climbers": "Ice Climber",
+      "Sheik": "The Legend of Zelda",
+      "Zelda": "The Legend of Zelda",
+      "Dr. Mario": "Mario",
+      "Pichu": "Pokémon",
+      "Falco": "Star Fox",
+      "Marth": "Fire Emblem",
+      "Lucina": "Fire Emblem",
+      "Young Link": "The Legend of Zelda",
+      "Ganondorf": "The Legend of Zelda",
+      "Mewtwo": "Pokémon",
+      "Roy": "Fire Emblem",
+      "Chrom": "Fire Emblem",
+      "Mr. Game & Watch": "Game & Watch",
+      "Meta Knight": "Kirby",
+      "Pit": "Kid Icarus",
+      "Dark Pit": "Kid Icarus",
+      "Zero Suit Samus": "Metroid",
+      "Wario": "Wario",
+      "Snake": "Metal Gear",
+      "Ike": "Fire Emblem",
+      "Squirtle": "Pokémon",
+      "Ivysaur": "Pokémon",
+      "Charizard": "Pokémon",
+      "Diddy Kong": "Donkey Kong",
+      "Lucas": "Mother 3",
+      "Sonic": "Sonic",
+      "King Dedede": "Kirby",
+      "Olimar": "Pikmin",
+      "Lucario": "Pokémon",
+      "R.O.B.": "R.O.B.",
+      "Toon Link": "The Legend of Zelda",
+      "Wolf": "Star Fox",
+      "Villager": "Animal Crossing",
+      "Mega Man": "Mega Man",
+      "Wii Fit Trainer": "Wii Fit",
+      "Rosalina & Luma": "Mario",
+      "Little Mac": "Punch-Out!!",
+      "Greninja": "Pokémon",
+      "Mii Brawler": "Mii",
+      "Mii Swordfighter": "Mii",
+      "Mii Gunner": "Mii",
+      "Palutena": "Kid Icarus",
+      "Pac-Man": "Pac-Man",
+      "Robin": "Fire Emblem",
+      "Shulk": "Xenoblade",
+      "Bowser Jr.": "Mario",
+      "Duck Hunt": "Duck Hunt",
+      "Ryu": "Street Fighter",
+      "Ken": "Street Fighter",
+      "Cloud": "Final Fantasy",
+      "Corrin": "Fire Emblem",
+      "Bayonetta": "Bayonetta",
+      "Inkling": "Splatoon",
+      "Ridley": "Metroid",
+      "Simon": "Castlevania",
+      "Richter": "Castlevania",
+      "King K. Rool": "Donkey Kong",
+      "Isabelle": "Animal Crossing",
+      "Incineroar": "Pokémon",
+      "Piranha Plant": "Mario",
+      "Joker": "Persona",
+      "Hero": "Dragon Quest",
+      "Banjo & Kazooie": "Banjo-Kazooie",
+      "Terry": "Fatal Fury",
+      "Byleth": "Fire Emblem",
+      "Min Min": "ARMS",
+      "Steve": "Minecraft",
+      "Sephiroth": "Final Fantasy",
+      "Pyra": "Xenoblade",
+      "Mythra": "Xenoblade",
+      "Kazuya": "Tekken",
+      "Sora": "Kingdom Hearts"
+    };
+
+    const roleMap = {
+      "Mario": "All-Rounder",
+      "Donkey Kong": "Heavyweight",
+      "Link": "All-Rounder",
+      "Samus": "Zoner",
+      "Dark Samus": "Zoner",
+      "Yoshi": "Rushdown",
+      "Kirby": "All-Rounder",
+      "Fox": "Rushdown",
+      "Pikachu": "Rushdown",
+      "Luigi": "Combo",
+      "Ness": "Zoner",
+      "Captain Falcon": "Rushdown",
+      "Jigglypuff": "Aerial",
+      "Peach": "Floaty",
+      "Daisy": "Floaty",
+      "Bowser": "Heavyweight",
+      "Ice Climbers": "Gimmick",
+      "Sheik": "Combo",
+      "Zelda": "Zoner",
+      "Dr. Mario": "Brawler",
+      "Pichu": "Glass Cannon",
+      "Falco": "Aerial",
+      "Marth": "Swordfighter",
+      "Lucina": "Swordfighter",
+      "Young Link": "Zoner",
+      "Ganondorf": "Heavyweight",
+      "Mewtwo": "Zoner",
+      "Roy": "Swordfighter",
+      "Chrom": "Swordfighter",
+      "Mr. Game & Watch": "Gimmick",
+      "Meta Knight": "Aerial",
+      "Pit": "All-Rounder",
+      "Dark Pit": "All-Rounder",
+      "Zero Suit Samus": "Rushdown",
+      "Wario": "Brawler",
+      "Snake": "Trapper",
+      "Ike": "Swordfighter",
+      "Squirtle": "Combo",
+      "Ivysaur": "Zoner",
+      "Charizard": "Heavyweight",
+      "Diddy Kong": "Trapper",
+      "Lucas": "Zoner",
+      "Sonic": "Rushdown",
+      "King Dedede": "Heavyweight",
+      "Olimar": "Trapper",
+      "Lucario": "All-Rounder",
+      "R.O.B.": "Zoner",
+      "Toon Link": "Zoner",
+      "Wolf": "All-Rounder",
+      "Villager": "Trapper",
+      "Mega Man": "Zoner",
+      "Wii Fit Trainer": "All-Rounder",
+      "Rosalina & Luma": "Puppet",
+      "Little Mac": "Grounded",
+      "Greninja": "Rushdown",
+      "Mii Brawler": "Brawler",
+      "Mii Swordfighter": "Swordfighter",
+      "Mii Gunner": "Zoner",
+      "Palutena": "All-Rounder",
+      "Pac-Man": "Trapper",
+      "Robin": "Zoner",
+      "Shulk": "Swordfighter",
+      "Bowser Jr.": "Trapper",
+      "Duck Hunt": "Trapper",
+      "Ryu": "Brawler",
+      "Ken": "Rushdown",
+      "Cloud": "Swordfighter",
+      "Corrin": "Swordfighter",
+      "Bayonetta": "Combo",
+      "Inkling": "All-Rounder",
+      "Ridley": "Heavyweight",
+      "Simon": "Zoner",
+      "Richter": "Zoner",
+      "King K. Rool": "Heavyweight",
+      "Isabelle": "Trapper",
+      "Incineroar": "Grappler",
+      "Piranha Plant": "Zoner",
+      "Joker": "All-Rounder",
+      "Hero": "Zoner",
+      "Banjo & Kazooie": "Trapper",
+      "Terry": "Brawler",
+      "Byleth": "Swordfighter",
+      "Min Min": "Zoner",
+      "Steve": "Trapper",
+      "Sephiroth": "Swordfighter",
+      "Pyra": "Power",
+      "Mythra": "Speed",
+      "Kazuya": "Grappler",
+      "Sora": "Aerial"
+    };
+
+    const finalSmashMap = {
+      "Mario": "Mario Finale",
+      "Donkey Kong": "Jungle Rush",
+      "Link": "Ancient Bow and Arrow",
+      "Samus": "Zero Laser",
+      "Dark Samus": "Phazon Laser",
+      "Yoshi": "Stampede!",
+      "Kirby": "Ultra Sword",
+      "Fox": "Team Star Fox",
+      "Pikachu": "Volt Tackle",
+      "Luigi": "Poltergust G-00",
+      "Ness": "PK Starstorm",
+      "Captain Falcon": "Blue Falcon",
+      "Jigglypuff": "Puff Up",
+      "Peach": "Peach Blossom",
+      "Daisy": "Daisy Blossom",
+      "Bowser": "Giga Bowser Punch",
+      "Ice Climbers": "Iceberg",
+      "Sheik": "Sheikah Dance",
+      "Zelda": "Triforce of Wisdom",
+      "Dr. Mario": "Doctor Finale",
+      "Pichu": "Volt Tackle",
+      "Falco": "Team Star Fox",
+      "Marth": "Critical Hit",
+      "Lucina": "Critical Hit",
+      "Young Link": "Triforce Slash",
+      "Ganondorf": "Ganon, The Demon King",
+      "Mewtwo": "Psystrike",
+      "Roy": "Critical Hit",
+      "Chrom": "Awakening Aether",
+      "Mr. Game & Watch": "Octopus",
+      "Meta Knight": "Galaxia Darkness",
+      "Pit": "Lightning Chariot",
+      "Dark Pit": "Dark Pit Staff",
+      "Zero Suit Samus": "Zero Laser",
+      "Wario": "Wario-Man",
+      "Snake": "Covering Fire",
+      "Ike": "Great Aether",
+      "Squirtle": "Triple Finish",
+      "Ivysaur": "Triple Finish",
+      "Charizard": "Triple Finish",
+      "Diddy Kong": "Hyper Rocketbarrel",
+      "Lucas": "PK Starstorm",
+      "Sonic": "Super Sonic",
+      "King Dedede": "Dede-Rush",
+      "Olimar": "End of Day",
+      "Lucario": "Aura Storm",
+      "R.O.B.": "Guided Robo Beam",
+      "Toon Link": "Triforce Slash",
+      "Wolf": "Team Star Wolf",
+      "Villager": "Dream Home",
+      "Mega Man": "Mega Legends",
+      "Wii Fit Trainer": "Wii Fit",
+      "Rosalina & Luma": "Grand Star",
+      "Little Mac": "Giga Mac Rush",
+      "Greninja": "Secret Ninja Attack",
+      "Mii Brawler": "Omega Blitz",
+      "Mii Swordfighter": "Final Edge",
+      "Mii Gunner": "Full Blast",
+      "Palutena": "Black Hole Laser",
+      "Pac-Man": "Super PAC-MAN",
+      "Robin": "Pair Up",
+      "Shulk": "Chain Attack",
+      "Bowser Jr.": "Shadow Mario Paint",
+      "Duck Hunt": "Wild Gunman Alliance",
+      "Ryu": "Shinku Hadoken",
+      "Ken": "Shinryuken",
+      "Cloud": "Omnislash",
+      "Corrin": "Torrential Roar",
+      "Bayonetta": "Infernal Climax",
+      "Inkling": "Killer Wail",
+      "Ridley": "Gigaflare",
+      "Simon": "Grand Cross",
+      "Richter": "Grand Cross",
+      "King K. Rool": "King Krock-Rule",
+      "Isabelle": "Dream Town Hall",
+      "Incineroar": "Max Malicious Moonsault",
+      "Piranha Plant": "Petey Piranha",
+      "Joker": "All-Out Attack",
+      "Hero": "Gigaslash",
+      "Banjo & Kazooie": "The Mighty Jinjonator",
+      "Terry": "Triple Wolf",
+      "Byleth": "Progenitor God Ruptured Heaven",
+      "Min Min": "ARMS Rush",
+      "Steve": "House of Boom",
+      "Sephiroth": "Supernova",
+      "Pyra": "Burning Sword",
+      "Mythra": "Sacred Arrow",
+      "Kazuya": "Final Blaster",
+      "Sora": "Sealing the Keyhole"
+    };
+
+    function toSlug(str) {
+      return str.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    }
+
+    function populateSelect(selectElement) {
+      const sorted = [...characters].sort((a, b) => a.name.localeCompare(b.name));
+      sorted.forEach(char => {
+        const option = document.createElement('option');
+        option.value = char.name;
+        option.textContent = char.name;
+        selectElement.appendChild(option);
+      });
+    }
+
+    function renderAbilities(container, name) {
+      const char = characters.find(c => c.name === name);
+      if (!char) {
+        container.innerHTML = '<p>No data available.</p>';
+        return;
+      }
+
+      const franchise = franchiseMap[char.name] || '-';
+      const role = roleMap[char.name] || '-';
+      const finalSmash = finalSmashMap[char.name] || '-';
+
+      const franchiseClass = 'franchise-tag franchise-' + toSlug(franchise);
+      const roleClass = 'role-tag role-' + toSlug(role);
+
+      container.innerHTML = `
+        <div class="character-name">${char.name}</div>
+        <div class="ability-row"><div class="ability-label">Franchise:</div><div class="ability-value"><span class="${franchiseClass}">${franchise}</span></div></div>
+        <div class="ability-row"><div class="ability-label">Role:</div><div class="ability-value"><span class="${roleClass}">${role}</span></div></div>
+        <div class="ability-row"><div class="ability-label">Final Smash:</div><div class="ability-value">${finalSmash}</div></div>
+        <div class="ability-row"><div class="ability-label">Neutral:</div><div class="ability-value">${char.neutral}</div></div>
+        <div class="ability-row"><div class="ability-label">Side:</div><div class="ability-value">${char.side}</div></div>
+        <div class="ability-row"><div class="ability-label">Up:</div><div class="ability-value">${char.up}</div></div>
+        <div class="ability-row"><div class="ability-label">Down:</div><div class="ability-value">${char.down}</div></div>
+      `;
+    }
+
+    // Simple runtime "tests" to help catch data issues quickly
+    function validateCharacters() {
+      // Every character should have the required fields
+      characters.forEach(c => {
+        ['name', 'neutral', 'side', 'up', 'down'].forEach(key => {
+          if (!c[key]) {
+            console.warn(`Character ${c.name || '<unnamed>'} is missing field: ${key}`);
+          }
+        });
+      });
+
+      // Basic presence tests
+      console.assert(!!characters.find(c => c.name === 'Mario'), 'Mario should be present');
+      console.assert(!!characters.find(c => c.name === 'Little Mac'), 'Little Mac should be present');
+      console.assert(!!characters.find(c => c.name === 'Sora'), 'Sora should be present');
+
+      console.assert(finalSmashMap['Mario'], 'Mario should have a Final Smash name');
+      console.assert(franchiseMap['Mario'], 'Mario should have a franchise');
+      console.assert(roleMap['Mario'], 'Mario should have a role');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const selectLeft = document.getElementById('select-left');
+      const selectRight = document.getElementById('select-right');
+      const abilitiesLeft = document.getElementById('abilities-left');
+      const abilitiesRight = document.getElementById('abilities-right');
+
+      populateSelect(selectLeft);
+      populateSelect(selectRight);
+
+      selectLeft.value = 'Mario';
+      selectRight.value = 'Mario';
+
+      renderAbilities(abilitiesLeft, 'Mario');
+      renderAbilities(abilitiesRight, 'Mario');
+
+      selectLeft.addEventListener('change', () => renderAbilities(abilitiesLeft, selectLeft.value));
+      selectRight.addEventListener('change', () => renderAbilities(abilitiesRight, selectRight.value));
+
+      // Run basic validations in the console
+      validateCharacters();
+    });
+  </script>
+</body>
+</html>
+
+</body>
+</html>
